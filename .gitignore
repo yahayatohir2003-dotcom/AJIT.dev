@@ -1,0 +1,23 @@
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Production build
+dist
+dist-ssr
+
+# Local env files (keep secrets out of version control)
+.env
+.env.local
+.env.*.local
+
+# Raw uncropped source assets (cropped production assets live in public/assets/)
+/assets/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
