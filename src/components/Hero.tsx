@@ -219,8 +219,8 @@ export function Hero() {
                         {siteConfig.brand} · {siteConfig.location}
                       </p>
                     </div>
-                    <span className="rounded-md border border-gold/40 bg-obsidian/75 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-gold backdrop-blur-sm">
-                      B.Sc. IT
+                    <span className="rounded-md border border-gold/40 bg-obsidian/75 px-2.5 py-1 font-mono text-[10px] tracking-wider text-gold backdrop-blur-sm">
+                      CGPA: 4.51/5.00
                     </span>
                   </div>
                 </div>

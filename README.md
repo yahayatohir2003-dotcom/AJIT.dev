@@ -1,49 +1,66 @@
-# AJIT.dev — Personal Developer Portfolio
+# AJIT.dev — Personal Developer Portfolio, Insights CMS & Reader Membership
 
-Personal portfolio website for **Yahaya Muhammad Tohir (AJIT.dev)** — IT Professional & Full Stack Developer.
+Personal portfolio, technical blog (**Insights**), private administrator CMS, universal article sharing, and reader newsletter system for **Yahaya Muhammad Tohir (AJIT.dev)** — Information Technology Graduate (`CGPA: 4.51/5.00`) & Full Stack Developer.
 
 ## Tech Stack
 
-- **Framework:** React 19 + TypeScript + Vite
-- **Styling:** Tailwind CSS (Obsidian `#080B12`, Navy `#101827`, Surface `#151D2B`, Champagne Gold `#C49A54`, Electric Blue `#579BFF`)
-- **Typography:** Sora, Inter, JetBrains Mono
-- **Motion:** Framer Motion (with `prefers-reduced-motion` support)
-- **Icons:** Lucide React + custom brand icons
+- **Frontend:** React 19 + TypeScript + Vite + React Router + Tailwind CSS + Framer Motion + Lucide React
+- **Backend / Auth / Storage:** Supabase (Auth, PostgreSQL with Row Level Security, Storage, Edge Functions)
+- **Contact Form:** Web3Forms (`https://api.web3forms.com/submit`)
+- **Newsletter Email Delivery:** Resend via Supabase Edge Function (`supabase/functions/notify-new-article`)
 
-## Editing Your Content
+## Application Routes
 
-- **Personal details, contact info, social links, resume path & form settings:** [src/config/siteConfig.ts](src/config/siteConfig.ts)
-- **Projects (descriptions, technologies, GitHub URLs & live demo URLs):** [src/config/projects.ts](src/config/projects.ts)
-- **Skills, Experience/Education timeline, Certifications & Achievements:** [src/config/portfolioData.ts](src/config/portfolioData.ts)
+- `/` — Main portfolio (Hero, About, Skills, Projects, Experience, Certifications, Insights + Newsletter, Resume, Contact)
+- `/insights` — Public blog listing with search, category filters, and newsletter banner
+- `/insights/:slug` — Individual article page with universal Web Share API + social sharing modal, tags, newsletter banner, and related articles
+- `/reader/register` — Public reader account registration (email verification + explicit newsletter consent)
+- `/reader/login` — Reader sign-in
+- `/reader/forgot-password` & `/reader/reset-password` — Secure password recovery flow
+- `/reader/account` — Protected reader dashboard (profile name, subscribe/unsubscribe toggle, password reset)
+- `/unsubscribe?token=<uuid>` — One-click token unsubscribe landing page
+- `/admin/login` & `/admin` — Private administrator dashboard (strictly restricted to `public.admin_users`)
 
-Leave optional social URLs or project GitHub/Demo links empty (`""`) to hide them cleanly until ready.
+## Supabase Database & Auth Setup
 
-## Connecting the Contact Form (Web3Forms)
+1. Run [supabase/schema.sql](supabase/schema.sql) in **Supabase → SQL Editor** (creates `admin_users`, `articles`, `blog-images` bucket, and admin RLS).
+2. Run [supabase/migrations/20261214_reader_newsletter.sql](supabase/migrations/20261214_reader_newsletter.sql) in **Supabase → SQL Editor** (adds `reader_profiles`, `newsletter_subscriptions`, auth sync triggers, `unsubscribe_by_token`, `article_notification_runs`, `article_notification_deliveries`, and `get_admin_newsletter_overview`).
+3. In **Authentication → Providers → Email**:
+   - Enable Email provider
+   - **Allow new users to sign up:** `ON` (for public reader membership; admin access remains locked down exclusively via `public.admin_users`)
+   - **Confirm email:** `ON` (required so only verified subscribers receive newsletter emails)
+4. In **Authentication → URL Configuration**:
+   - Set **Site URL** to your production domain (e.g. `https://your-site.vercel.app`)
+   - Add **Redirect URLs**:
+     - `http://localhost:5173/reader/account`
+     - `http://localhost:5173/reader/reset-password`
+     - `https://your-site.vercel.app/reader/account`
+     - `https://your-site.vercel.app/reader/reset-password`
 
-The contact form submits directly to the official [Web3Forms](https://web3forms.com/) API (`https://api.web3forms.com/submit`) and will never show a fake success message when unconfigured.
+## Resend Edge Function Setup (Automatic New Article Emails)
 
-1. Get your Web3Forms access key from [https://web3forms.com/](https://web3forms.com/).
-2. For local development, copy `.env.example` to `.env.local` and set:
-   ```env
-   VITE_WEB3FORMS_ACCESS_KEY=your_actual_access_key
-   ```
-   *(Never commit `.env.local` or your actual access key to GitHub — `.env.local` is already ignored in `.gitignore`.)*
-3. For Vercel deployment, add `VITE_WEB3FORMS_ACCESS_KEY` in **Vercel → Project Settings → Environment Variables** (select Production, Preview, and Development as needed), then redeploy.
+Never place `RESEND_API_KEY` or `SUPABASE_SERVICE_ROLE_KEY` in frontend code or `VITE_*` variables. Configure them as **server-side Supabase Edge Function secrets**:
+
+```bash
+supabase secrets set RESEND_API_KEY=re_xxxxxxxxx
+supabase secrets set NEWSLETTER_FROM_EMAIL="AJIT.dev Insights <insights@yourdomain.com>"
+supabase secrets set SITE_URL="https://your-site.vercel.app"
+supabase functions deploy notify-new-article
+```
+
+## Environment Variables (Frontend — `.env.local` & Vercel)
+
+```env
+VITE_WEB3FORMS_ACCESS_KEY=YOUR_ACCESS_KEY
+VITE_SUPABASE_URL=YOUR_SUPABASE_PROJECT_URL
+VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+```
 
 ## Local Development & Build
 
 ```bash
 npm install
-npm run dev       # Start local dev server
-npm run build     # TypeScript check + production build
-npm run preview   # Preview built dist/ locally
+npm run dev
+npm run build
+npm run preview
 ```
-
-## Deploying to Vercel
-
-This repository includes `vercel.json` pre-configured for Vite SPA routing and immutable asset caching:
-
-1. Push the project to GitHub.
-2. Import the repository in [Vercel](https://vercel.com/new).
-3. Framework preset is automatically detected as **Vite** (`Build Command: npm run build`, `Output Directory: dist`).
-4. Add `VITE_WEB3FORMS_ACCESS_KEY` in **Project Settings → Environment Variables**, then click **Deploy** (or trigger a redeploy after saving the variable so Vite embeds it at build time).

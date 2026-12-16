@@ -116,14 +116,14 @@ export const timelineEntries: TimelineEntry[] = [
     id: 'custech-bsc',
     type: 'education',
     period: '2022 – 2026',
-    title: 'B.Sc. Information Technology',
+    title: 'B.Sc. Information Technology — Information Technology Graduate',
     organization: 'Confluence University of Science and Technology (CUSTECH)',
     location: 'Osara, Kogi State',
-    badge: 'First Class Honours',
+    badge: 'Academic Excellence · CGPA: 4.51/5.00',
     description:
       'Faculty of Computing and Informatics — Department of Information Technology.',
     highlights: [
-      'Graduated with First Class Honours in Information Technology.',
+      'Recognized for Academic Excellence as an Information Technology Graduate (CGPA: 4.51/5.00).',
       'Final-Year Project: Design and Implementation of a Blood Donation Information Management System using Python, HTML, JavaScript, and MySQL.',
     ],
   },
@@ -184,12 +184,12 @@ export const certifications: CertificationItem[] = [
 
 export const achievements: AchievementItem[] = [
   {
-    id: 'first-class',
+    id: 'academic-excellence',
     category: 'Academic',
-    title: 'First Class Honours — B.Sc. Information Technology',
+    title: 'Academic Excellence — B.Sc. Information Technology',
     organization: 'Confluence University of Science and Technology (CUSTECH), Osara',
     detail:
-      'Graduated in 2026 with First Class Honours from the Faculty of Computing and Informatics.',
+      'Information Technology Graduate (2026) from the Faculty of Computing and Informatics · CGPA: 4.51/5.00.',
   },
   {
     id: 'ecobank-hackathon',

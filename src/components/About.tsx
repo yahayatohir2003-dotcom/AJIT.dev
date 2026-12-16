@@ -6,8 +6,9 @@ const verifiedCards = [
   {
     icon: GraduationCap,
     label: 'Education',
-    value: 'First Class B.Sc. IT',
-    detail: 'Confluence University of Science and Technology (CUSTECH), Osara · 2022–2026',
+    value: 'Information Technology Graduate',
+    detail:
+      'Confluence University of Science and Technology (CUSTECH), Osara · CGPA: 4.51/5.00 · 2022–2026',
     accent: 'gold' as const,
   },
   {
@@ -52,8 +53,8 @@ export function About() {
             className="space-y-5 text-base leading-relaxed text-ink-secondary lg:col-span-7"
           >
             <p className="text-lg text-ink-primary/95">
-              I am <span className="font-semibold text-gold">Yahaya Muhammad Tohir</span>, a First
-              Class B.Sc. Information Technology graduate from{' '}
+              I am <span className="font-semibold text-gold">Yahaya Muhammad Tohir</span>, an
+              Information Technology Graduate (<span className="text-ink-primary">CGPA: 4.51/5.00</span>) from{' '}
               <span className="text-ink-primary">
                 Confluence University of Science and Technology (CUSTECH), Osara
               </span>

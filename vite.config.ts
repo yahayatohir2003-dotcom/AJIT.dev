@@ -11,6 +11,8 @@ export default defineConfig({
         manualChunks: {
           motion: ['framer-motion'],
           icons: ['lucide-react'],
+          router: ['react-router-dom'],
+          supabase: ['@supabase/supabase-js'],
         },
       },
     },

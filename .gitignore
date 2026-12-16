@@ -7,10 +7,15 @@ node_modules
 dist
 dist-ssr
 
-# Local env files (keep secrets out of version control)
+# Local env files & secrets (keep secrets out of version control)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Vercel local CLI link folder
+.vercel
 
 # Raw uncropped source assets (cropped production assets live in public/assets/)
 /assets/

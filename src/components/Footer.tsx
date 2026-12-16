@@ -1,19 +1,25 @@
 import { ArrowUp, Mail } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { siteConfig } from '../config/siteConfig';
 import { GitHubIcon, LinkedInIcon, WhatsAppIcon, XSocialIcon } from './Icons';
 
 const footerLinks = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Resume', href: '#resume' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Home', sectionId: 'home' },
+  { label: 'About', sectionId: 'about' },
+  { label: 'Skills', sectionId: 'skills' },
+  { label: 'Projects', sectionId: 'projects' },
+  { label: 'Experience', sectionId: 'experience' },
+  { label: 'Insights', route: '/insights' },
+  { label: 'Reader Account', route: '/reader/account' },
+  { label: 'Resume', sectionId: 'resume' },
+  { label: 'Contact', sectionId: 'contact' },
 ];
 
 export function Footer() {
   const year = new Date().getFullYear();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isHomePage = location.pathname === '/';
 
   const socialItems = [
     siteConfig.socials.github
@@ -50,13 +56,28 @@ export function Footer() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleSectionClick = (sectionId: string) => {
+    if (isHomePage) {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      navigate(sectionId === 'home' ? '/' : `/#${sectionId}`);
+    }
+  };
+
   return (
     <footer className="border-t border-line bg-obsidian py-14">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="grid gap-10 md:grid-cols-12 md:items-start">
           {/* Brand Column */}
           <div className="md:col-span-5">
-            <a href="#home" aria-label={`${siteConfig.brand} — Back to top`}>
+            <a
+              href="/#home"
+              onClick={(e) => {
+                e.preventDefault();
+                handleSectionClick('home');
+              }}
+              aria-label={`${siteConfig.brand} — Back to top`}
+            >
               <img
                 src={siteConfig.logo}
                 alt={siteConfig.brand}
@@ -83,12 +104,25 @@ export function Footer() {
             <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm text-ink-secondary">
               {footerLinks.map((link) => (
                 <li key={link.label}>
-                  <a
-                    href={link.href}
-                    className="transition-colors hover:text-gold"
-                  >
-                    {link.label}
-                  </a>
+                  {link.route ? (
+                    <Link
+                      to={link.route}
+                      className="transition-colors hover:text-gold"
+                    >
+                      {link.label}
+                    </Link>
+                  ) : (
+                    <a
+                      href={`/#${link.sectionId}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (link.sectionId) handleSectionClick(link.sectionId);
+                      }}
+                      className="transition-colors hover:text-gold"
+                    >
+                      {link.label}
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>

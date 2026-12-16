@@ -5,7 +5,7 @@ import { siteConfig } from '../config/siteConfig';
 import { SectionHeader } from './SectionHeader';
 
 const cvHighlights = [
-  'First Class B.Sc. Information Technology graduate — CUSTECH, Osara (2022–2026)',
+  'Information Technology Graduate — CUSTECH, Osara (CGPA: 4.51/5.00 · 2022–2026)',
   'Technical Analyst at Qantro Software Labs Ltd (2026–Present)',
   'SIWES IT Trainee at CUSTECH ICT Unit — Cisco Packet Tracer & campus network configuration',
   'Cisco Python Essentials 2 (2025) & Cisco Networking Essentials (2024)',
@@ -155,7 +155,7 @@ export function Resume() {
                       Professional Summary
                     </p>
                     <p className="mt-1.5 text-ink-secondary">
-                      First Class B.Sc. Information Technology graduate (2026) with practical
+                      Information Technology Graduate (2026 · CGPA: 4.51/5.00) with practical
                       experience in network setup and configuration, Python programming, database
                       management and system development. Currently a Technical Analyst at Qantro
                       Software Labs Ltd, contributing to the CoolCredit platform.
@@ -170,7 +170,7 @@ export function Resume() {
                     <div className="mt-2 space-y-2">
                       <div className="flex flex-wrap justify-between gap-1">
                         <span className="font-semibold text-ink-primary">
-                          B.Sc. Information Technology (First Class)
+                          Information Technology Graduate — B.Sc. IT (CGPA: 4.51/5.00)
                         </span>
                         <span className="font-mono text-[10px] text-gold">2022 – 2026</span>
                       </div>

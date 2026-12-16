@@ -1,38 +1,38 @@
-import { About } from './components/About';
-import { Certifications } from './components/Certifications';
-import { Contact } from './components/Contact';
-import { Experience } from './components/Experience';
-import { Footer } from './components/Footer';
-import { Hero } from './components/Hero';
-import { Navbar } from './components/Navbar';
-import { Projects } from './components/Projects';
-import { Resume } from './components/Resume';
-import { Skills } from './components/Skills';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { AdminLoginPage } from './pages/AdminLoginPage';
+import { ArticleDetailPage } from './pages/ArticleDetailPage';
+import { HomePage } from './pages/HomePage';
+import { InsightsPage } from './pages/InsightsPage';
+import { ReaderAccountPage } from './pages/ReaderAccountPage';
+import { ReaderForgotPasswordPage } from './pages/ReaderForgotPasswordPage';
+import { ReaderLoginPage } from './pages/ReaderLoginPage';
+import { ReaderRegisterPage } from './pages/ReaderRegisterPage';
+import { ReaderResetPasswordPage } from './pages/ReaderResetPasswordPage';
+import { UnsubscribePage } from './pages/UnsubscribePage';
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-obsidian text-ink-primary">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-gold focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-obsidian"
-      >
-        Skip to main content
-      </a>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/insights" element={<InsightsPage />} />
+        <Route path="/insights/:slug" element={<ArticleDetailPage />} />
 
-      <Navbar />
+        {/* Reader Membership & Newsletter Routes */}
+        <Route path="/reader/register" element={<ReaderRegisterPage />} />
+        <Route path="/reader/login" element={<ReaderLoginPage />} />
+        <Route path="/reader/forgot-password" element={<ReaderForgotPasswordPage />} />
+        <Route path="/reader/reset-password" element={<ReaderResetPasswordPage />} />
+        <Route path="/reader/account" element={<ReaderAccountPage />} />
+        <Route path="/unsubscribe" element={<UnsubscribePage />} />
 
-      <main id="main-content">
-        <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <Experience />
-        <Certifications />
-        <Resume />
-        <Contact />
-      </main>
+        {/* Private Administrator Routes */}
+        <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route path="/admin" element={<AdminDashboardPage />} />
 
-      <Footer />
-    </div>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
