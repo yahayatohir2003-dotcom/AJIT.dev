@@ -13,11 +13,13 @@ import {
   Pencil,
   Plus,
   Search,
+  Sparkles,
   Trash2,
   Users,
   X,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { AiWritingAssistantPanel } from '../components/admin/AiWritingAssistantPanel';
 import { ArticleEditor } from '../components/admin/ArticleEditor';
 import { NewsletterManagementPanel } from '../components/admin/NewsletterManagementPanel';
 import { siteConfig } from '../config/siteConfig';
@@ -45,7 +47,12 @@ export function AdminDashboardPage() {
   const [admin, setAdmin] = useState<AdminUserInfo | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
 
-  const [activeTab, setActiveTab] = useState<'articles' | 'newsletter'>('articles');
+  const [activeTab, setActiveTab] = useState<'articles' | 'ai-assistant' | 'newsletter'>(
+    'articles'
+  );
+  const [aiInitialDraft, setAiInitialDraft] = useState<Partial<ArticleFormPayload> | null>(
+    null
+  );
 
   const [articles, setArticles] = useState<Article[]>([]);
   const [loadingArticles, setLoadingArticles] = useState(false);
@@ -224,7 +231,36 @@ export function AdminDashboardPage() {
 
     setEditorMode('list');
     setEditingArticle(null);
+    setAiInitialDraft(null);
     await loadArticles();
+  };
+
+  const handleSaveAiDraftDirectly = async (draftPayload: ArticleFormPayload) => {
+    if (!admin) return;
+    // Enforce draft-only saving — never auto-publishes or triggers subscriber emails
+    const strictDraft: ArticleFormPayload = {
+      ...draftPayload,
+      status: 'draft',
+      published_at: null,
+    };
+    await createArticle(strictDraft, admin.id);
+    setBanner({
+      type: 'success',
+      message: `"${strictDraft.title}" saved as a draft in Articles. Review it in the Article Editor before publishing.`,
+    });
+    await loadArticles();
+  };
+
+  const handleInsertAiDraftIntoEditor = (draftPayload: ArticleFormPayload) => {
+    setEditingArticle(null);
+    setAiInitialDraft({
+      ...draftPayload,
+      status: 'draft',
+      published_at: null,
+    });
+    setEditorMode('create');
+    setActiveTab('articles');
+    setBanner(null);
   };
 
   const handleTogglePublish = async (article: Article) => {
@@ -416,10 +452,12 @@ export function AdminDashboardPage() {
         {editorMode !== 'list' ? (
           <ArticleEditor
             article={editingArticle}
+            initialDraft={aiInitialDraft}
             onSave={handleSaveArticle}
             onCancel={() => {
               setEditorMode('list');
               setEditingArticle(null);
+              setAiInitialDraft(null);
             }}
           />
         ) : (
@@ -458,6 +496,20 @@ export function AdminDashboardPage() {
                   <button
                     type="button"
                     role="tab"
+                    aria-selected={activeTab === 'ai-assistant'}
+                    onClick={() => setActiveTab('ai-assistant')}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 font-mono text-xs transition-colors ${
+                      activeTab === 'ai-assistant'
+                        ? 'bg-gold font-semibold text-obsidian'
+                        : 'text-ink-secondary hover:text-ink-primary'
+                    }`}
+                  >
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>AI Writing Assistant</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
                     aria-selected={activeTab === 'newsletter'}
                     onClick={() => setActiveTab('newsletter')}
                     className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 font-mono text-xs transition-colors ${
@@ -475,6 +527,7 @@ export function AdminDashboardPage() {
                   type="button"
                   onClick={() => {
                     setEditingArticle(null);
+                    setAiInitialDraft(null);
                     setEditorMode('create');
                     setBanner(null);
                   }}
@@ -486,7 +539,12 @@ export function AdminDashboardPage() {
               </div>
             </div>
 
-            {activeTab === 'newsletter' ? (
+            {activeTab === 'ai-assistant' ? (
+              <AiWritingAssistantPanel
+                onInsertIntoEditor={handleInsertAiDraftIntoEditor}
+                onSaveAsDraft={handleSaveAiDraftDirectly}
+              />
+            ) : activeTab === 'newsletter' ? (
               <NewsletterManagementPanel
                 overview={newsletterOverview}
                 loading={loadingNewsletter}

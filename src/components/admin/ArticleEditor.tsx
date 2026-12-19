@@ -42,27 +42,37 @@ import { MarkdownRenderer } from '../MarkdownRenderer';
 
 interface ArticleEditorProps {
   article: Article | null;
+  initialDraft?: Partial<ArticleFormPayload> | null;
   onSave: (payload: ArticleFormPayload, existingId: string | null) => Promise<void>;
   onCancel: () => void;
 }
 
-export function ArticleEditor({ article, onSave, onCancel }: ArticleEditorProps) {
+export function ArticleEditor({
+  article,
+  initialDraft = null,
+  onSave,
+  onCancel,
+}: ArticleEditorProps) {
   const isEditing = Boolean(article);
-  const [title, setTitle] = useState(article?.title ?? '');
-  const [slug, setSlug] = useState(article?.slug ?? '');
+  const seedCategory = article?.category ?? initialDraft?.category ?? DEFAULT_ARTICLE_CATEGORIES[0];
+  const isCustomSeedCategory =
+    Boolean(seedCategory) &&
+    !(DEFAULT_ARTICLE_CATEGORIES as readonly string[]).includes(seedCategory);
+
+  const [title, setTitle] = useState(article?.title ?? initialDraft?.title ?? '');
+  const [slug, setSlug] = useState(article?.slug ?? initialDraft?.slug ?? '');
   const [slugTouched, setSlugTouched] = useState(Boolean(article));
-  const [excerpt, setExcerpt] = useState(article?.excerpt ?? '');
-  const [content, setContent] = useState(article?.content ?? '');
+  const [excerpt, setExcerpt] = useState(article?.excerpt ?? initialDraft?.excerpt ?? '');
+  const [content, setContent] = useState(article?.content ?? initialDraft?.content ?? '');
   const [category, setCategory] = useState(
-    article?.category ?? DEFAULT_ARTICLE_CATEGORIES[0]
+    isCustomSeedCategory ? DEFAULT_ARTICLE_CATEGORIES[0] : seedCategory
   );
   const [customCategory, setCustomCategory] = useState(
-    article?.category &&
-      !(DEFAULT_ARTICLE_CATEGORIES as readonly string[]).includes(article.category)
-      ? article.category
-      : ''
+    isCustomSeedCategory ? seedCategory : ''
   );
-  const [tagsRaw, setTagsRaw] = useState(article?.tags.join(', ') ?? '');
+  const [tagsRaw, setTagsRaw] = useState(
+    (article?.tags ?? initialDraft?.tags ?? []).join(', ')
+  );
   const [publishedAtLocal, setPublishedAtLocal] = useState(
     toDateTimeLocalValue(article?.published_at ?? new Date().toISOString())
   );

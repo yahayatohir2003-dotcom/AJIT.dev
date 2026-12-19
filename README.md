@@ -39,7 +39,7 @@ Personal portfolio, technical blog (**Insights**), private administrator CMS, un
 
 ## Resend Edge Function Setup (Automatic New Article Emails)
 
-Never place `RESEND_API_KEY` or `SUPABASE_SERVICE_ROLE_KEY` in frontend code or `VITE_*` variables. Configure them as **server-side Supabase Edge Function secrets**:
+Never place `RESEND_API_KEY`, `GEMINI_API_KEY`, or `SUPABASE_SERVICE_ROLE_KEY` in frontend code or `VITE_*` variables. Configure them exclusively as **server-side Supabase Edge Function secrets**:
 
 ```bash
 supabase secrets set RESEND_API_KEY=re_xxxxxxxxx
@@ -47,6 +47,22 @@ supabase secrets set NEWSLETTER_FROM_EMAIL="AJIT.dev Insights <insights@yourdoma
 supabase secrets set SITE_URL="https://your-site.vercel.app"
 supabase functions deploy notify-new-article
 ```
+
+## AI Writing & Technology News Research Assistant Setup
+
+Inside `/admin` → **AI Writing Assistant**, authenticated administrators can draft articles, build tutorials, research live public RSS/Atom tech news feeds, and apply 13 AI editing tools (including highlighted-selection editing).
+
+1. Run [supabase/migrations/20261217_ai_assistant_usage.sql](supabase/migrations/20261217_ai_assistant_usage.sql) in **Supabase → SQL Editor** (enables per-admin sliding-window rate limits protecting your Gemini free tier).
+2. Set your Google AI Studio free-tier key as a Supabase secret and deploy both Edge Functions:
+   ```bash
+   supabase secrets set GEMINI_API_KEY=your_google_ai_studio_api_key
+   supabase functions deploy ajit-tech-news
+   supabase functions deploy ajit-ai-writer
+   ```
+   Optional overrides (defaults stay free-tier friendly):
+   - `GEMINI_MODEL` (default: `gemini-2.5-flash`)
+   - `AI_MAX_PER_MINUTE` (default: `8`)
+   - `AI_MAX_PER_DAY` (default: `40`)
 
 ## Environment Variables (Frontend — `.env.local` & Vercel)
 
