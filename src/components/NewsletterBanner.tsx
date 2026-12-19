@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   AlertCircle,
+  ArrowRight,
   Bell,
   BellOff,
   CheckCircle2,
@@ -10,30 +11,36 @@ import {
   MailCheck,
   ShieldCheck,
   User,
+  UserCheck,
   UserPlus,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { isSupabaseConfigured } from '../lib/supabase';
 import {
-  fetchCurrentReaderAccount,
+  fetchReaderSessionState,
   resendVerificationEmail,
   setReaderSubscriptionStatus,
 } from '../services/readerService';
-import type { ReaderAccountData } from '../types/reader';
+import type { ReaderSessionState } from '../types/reader';
 
 interface NewsletterBannerProps {
   compact?: boolean;
 }
 
 export function NewsletterBanner({ compact = false }: NewsletterBannerProps) {
-  const [account, setAccount] = useState<ReaderAccountData | null>(null);
+  const [sessionState, setSessionState] = useState<ReaderSessionState>({ status: 'signed_out' });
   const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
   const [updating, setUpdating] = useState(false);
+  const [resubscribeConsent, setResubscribeConsent] = useState(false);
   const [resending, setResending] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error';
     message: string;
   } | null>(null);
+
+  const account = sessionState.status === 'ready' ? sessionState.account : null;
+  const incompleteUser =
+    sessionState.status === 'incomplete_profile' ? sessionState.user : null;
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
@@ -42,9 +49,9 @@ export function NewsletterBanner({ compact = false }: NewsletterBannerProps) {
     }
 
     let cancelled = false;
-    fetchCurrentReaderAccount()
-      .then((data) => {
-        if (!cancelled) setAccount(data);
+    fetchReaderSessionState()
+      .then((state) => {
+        if (!cancelled) setSessionState(state);
       })
       .catch(() => {
         // Silently treat as logged-out visitor on public pages
@@ -61,12 +68,28 @@ export function NewsletterBanner({ compact = false }: NewsletterBannerProps) {
   const handleToggleSubscription = async () => {
     if (!account || updating) return;
     const nextSubscribed = !account.subscription.is_subscribed;
+    if (nextSubscribed && !resubscribeConsent) {
+      setFeedback({
+        type: 'error',
+        message: 'Please confirm your consent checkbox before subscribing.',
+      });
+      return;
+    }
+
     setUpdating(true);
     setFeedback(null);
 
     try {
-      const updated = await setReaderSubscriptionStatus(account.userId, nextSubscribed);
-      setAccount((prev) => (prev ? { ...prev, subscription: updated } : prev));
+      const updated = await setReaderSubscriptionStatus(
+        account.userId,
+        nextSubscribed,
+        nextSubscribed ? { explicitConsent: true } : undefined
+      );
+      setSessionState({
+        status: 'ready',
+        account: { ...account, subscription: updated },
+      });
+      setResubscribeConsent(false);
       setFeedback({
         type: 'success',
         message: nextSubscribed
@@ -196,12 +219,26 @@ export function NewsletterBanner({ compact = false }: NewsletterBannerProps) {
                 </button>
               )}
 
+              {!account.subscription.is_subscribed && (
+                <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-line bg-surface/80 p-2.5 text-[11px] leading-relaxed text-ink-secondary">
+                  <input
+                    type="checkbox"
+                    checked={resubscribeConsent}
+                    onChange={(e) => setResubscribeConsent(e.target.checked)}
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-line bg-obsidian accent-[#C49A54]"
+                  />
+                  <span>I give explicit consent to receive new article email notifications.</span>
+                </label>
+              )}
+
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  disabled={updating}
+                  disabled={
+                    updating || (!account.subscription.is_subscribed && !resubscribeConsent)
+                  }
                   onClick={handleToggleSubscription}
-                  className={`inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-colors disabled:opacity-60 ${
+                  className={`inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                     account.subscription.is_subscribed
                       ? 'border border-line bg-surface text-ink-primary hover:border-amber-400/60 hover:text-amber-200'
                       : 'bg-gold text-obsidian hover:bg-gold-light'
@@ -226,6 +263,41 @@ export function NewsletterBanner({ compact = false }: NewsletterBannerProps) {
                   Account
                 </Link>
               </div>
+            </div>
+          ) : incompleteUser ? (
+            <div className="space-y-3 rounded-xl border border-gold/35 bg-navy/85 p-4">
+              <div className="flex items-start gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gold/35 bg-gold/10 text-gold">
+                  <UserCheck className="h-4 w-4" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate font-display text-sm font-semibold text-ink-primary">
+                    {incompleteUser.email}
+                  </p>
+                  <p className="font-mono text-[11px] text-ink-secondary">
+                    Reader setup incomplete ·{' '}
+                    <span
+                      className={
+                        incompleteUser.emailVerified ? 'text-emerald-400' : 'text-amber-300'
+                      }
+                    >
+                      {incompleteUser.emailVerified ? 'Verified' : 'Verify Email'}
+                    </span>
+                  </p>
+                </div>
+              </div>
+
+              <Link
+                to="/reader/account"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gold px-4 py-2.5 text-xs font-semibold text-obsidian transition-colors hover:bg-gold-light"
+              >
+                <span>Complete Reader Setup</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+
+              <p className="text-[11px] leading-relaxed text-ink-secondary">
+                Finish your profile and choose your newsletter preference—no new account required.
+              </p>
             </div>
           ) : (
             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">

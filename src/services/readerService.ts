@@ -4,8 +4,18 @@ import type {
   NewsletterSubscription,
   ReaderAccountData,
   ReaderProfile,
+  ReaderSessionState,
   TriggerNotificationResponse,
 } from '../types/reader';
+import {
+  DuplicateReaderEmailError,
+  completeReaderProfileWithClient,
+  fetchReaderSessionStateWithClient,
+  isDuplicateReaderEmailError,
+  setReaderSubscriptionStatusWithClient,
+} from './readerSyncCore';
+
+export { DuplicateReaderEmailError, isDuplicateReaderEmailError };
 
 function requireSupabase() {
   if (!supabase) {
@@ -47,20 +57,25 @@ export async function registerReader(params: {
   });
 
   if (error) {
+    if (isDuplicateReaderEmailError(error)) {
+      throw new DuplicateReaderEmailError();
+    }
     throw new Error(error.message || 'Unable to create reader account.');
   }
 
   // If Supabase has email confirmations enabled, session is null until verified.
-  // If user already exists with identities empty, surface clear message.
+  // If user already exists with identities empty, surface clear actionable message.
   if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-    throw new Error(
-      'An account with this email already exists. Please sign in or reset your password.'
-    );
+    throw new DuplicateReaderEmailError();
   }
 
-  // If session was created immediately (e.g. instant confirmation in dev), ensure profile exists
+  // If session was created immediately (e.g. instant confirmation in dev),
+  // complete profile via the insert-only, non-overwriting path.
   if (data.session && data.user) {
-    await ensureReaderRecords(data.user.id, cleanName, cleanEmail, params.newsletterConsent);
+    await completeReaderProfile({
+      fullName: cleanName,
+      newsletterConsent: params.newsletterConsent,
+    });
   }
 
   return {
@@ -130,141 +145,17 @@ export async function updateReaderPassword(newPassword: string): Promise<void> {
 // Reader Profile & Newsletter Subscription Management
 // ============================================================================
 
-async function ensureReaderRecords(
-  userId: string,
-  fallbackName: string,
-  email: string,
-  defaultSubscribed: boolean
-): Promise<{ profile: ReaderProfile; subscription: NewsletterSubscription }> {
-  const client = requireSupabase();
-
-  let { data: profile } = await client
-    .from('reader_profiles')
-    .select('*')
-    .eq('id', userId)
-    .maybeSingle();
-
-  if (!profile) {
-    const safeName = fallbackName.trim().length >= 2 ? fallbackName.trim() : 'AJIT Reader';
-    const { data: insertedProfile, error: profileErr } = await client
-      .from('reader_profiles')
-      .upsert(
-        {
-          id: userId,
-          full_name: safeName,
-          email: email.toLowerCase(),
-        },
-        { onConflict: 'id' }
-      )
-      .select('*')
-      .single();
-
-    if (profileErr || !insertedProfile) {
-      throw new Error(profileErr?.message || 'Unable to initialize reader profile.');
-    }
-    profile = insertedProfile;
-  }
-
-  let { data: subscription } = await client
-    .from('newsletter_subscriptions')
-    .select('*')
-    .eq('user_id', userId)
-    .maybeSingle();
-
-  if (!subscription) {
-    const { data: insertedSub, error: subErr } = await client
-      .from('newsletter_subscriptions')
-      .upsert(
-        {
-          user_id: userId,
-          email: email.toLowerCase(),
-          is_subscribed: defaultSubscribed,
-          consent_given: defaultSubscribed,
-          consent_given_at: defaultSubscribed ? new Date().toISOString() : null,
-        },
-        { onConflict: 'user_id' }
-      )
-      .select('*')
-      .single();
-
-    if (subErr || !insertedSub) {
-      throw new Error(subErr?.message || 'Unable to initialize subscription record.');
-    }
-    subscription = insertedSub;
-  }
-
-  return {
-    profile: profile as ReaderProfile,
-    subscription: subscription as NewsletterSubscription,
-  };
+export async function fetchReaderSessionState(options?: {
+  throwOnSchemaError?: boolean;
+}): Promise<ReaderSessionState> {
+  return fetchReaderSessionStateWithClient(supabase, options);
 }
 
-export async function fetchCurrentReaderAccount(options?: {
-  autoCreate?: boolean;
-}): Promise<ReaderAccountData | null> {
-  if (!supabase) return null;
-
-  const autoCreate = options?.autoCreate ?? false;
-
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-
-  if (error || !user || !user.email) {
-    return null;
-  }
-
-  if (!autoCreate) {
-    const { data: profile, error: profileErr } = await supabase
-      .from('reader_profiles')
-      .select('*')
-      .eq('id', user.id)
-      .maybeSingle();
-
-    if (profileErr || !profile) {
-      return null;
-    }
-
-    const { data: subscription, error: subErr } = await supabase
-      .from('newsletter_subscriptions')
-      .select('*')
-      .eq('user_id', user.id)
-      .maybeSingle();
-
-    if (subErr || !subscription) {
-      return null;
-    }
-
-    return {
-      userId: user.id,
-      email: user.email,
-      emailVerified: Boolean(user.email_confirmed_at) || Boolean(subscription.email_verified),
-      profile: profile as ReaderProfile,
-      subscription: subscription as NewsletterSubscription,
-    };
-  }
-
-  const metaName =
-    typeof user.user_metadata?.full_name === 'string'
-      ? user.user_metadata.full_name
-      : user.email.split('@')[0];
-  const metaConsent = Boolean(user.user_metadata?.newsletter_consent);
-
-  const { profile, subscription } = await ensureReaderRecords(
-    user.id,
-    metaName,
-    user.email,
-    metaConsent
-  );
-
-  return {
-    userId: user.id,
-    email: user.email,
-    emailVerified: Boolean(user.email_confirmed_at) || subscription.email_verified,
-    profile,
-    subscription,
-  };
+export async function completeReaderProfile(params: {
+  fullName: string;
+  newsletterConsent: boolean;
+}): Promise<ReaderAccountData> {
+  return completeReaderProfileWithClient(requireSupabase(), params);
 }
 
 export async function updateReaderFullName(
@@ -294,36 +185,10 @@ export async function updateReaderFullName(
 
 export async function setReaderSubscriptionStatus(
   userId: string,
-  subscribe: boolean
+  subscribe: boolean,
+  options?: { explicitConsent?: boolean }
 ): Promise<NewsletterSubscription> {
-  const client = requireSupabase();
-  const now = new Date().toISOString();
-
-  const updatePayload = subscribe
-    ? {
-        is_subscribed: true,
-        consent_given: true,
-        consent_given_at: now,
-        subscribed_at: now,
-        unsubscribed_at: null,
-      }
-    : {
-        is_subscribed: false,
-        unsubscribed_at: now,
-      };
-
-  const { data, error } = await client
-    .from('newsletter_subscriptions')
-    .update(updatePayload)
-    .eq('user_id', userId)
-    .select('*')
-    .single();
-
-  if (error || !data) {
-    throw new Error(error?.message || 'Unable to update subscription preferences.');
-  }
-
-  return data as NewsletterSubscription;
+  return setReaderSubscriptionStatusWithClient(requireSupabase(), userId, subscribe, options);
 }
 
 export async function unsubscribeByToken(

@@ -29,6 +29,20 @@ export interface ReaderAccountData {
   subscription: NewsletterSubscription;
 }
 
+export interface ReaderIncompleteProfileData {
+  userId: string;
+  email: string;
+  emailVerified: boolean;
+  suggestedName: string;
+  hasProfile: boolean;
+  hasSubscription: boolean;
+}
+
+export type ReaderSessionState =
+  | { status: 'signed_out' }
+  | { status: 'incomplete_profile'; user: ReaderIncompleteProfileData }
+  | { status: 'ready'; account: ReaderAccountData };
+
 export type NotificationRunStatus =
   | 'pending'
   | 'processing'

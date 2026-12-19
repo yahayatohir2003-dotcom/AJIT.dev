@@ -12,7 +12,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { siteConfig } from '../config/siteConfig';
 import { isSupabaseConfigured } from '../lib/supabase';
 import {
-  fetchCurrentReaderAccount,
+  fetchReaderSessionState,
+  isDuplicateReaderEmailError,
   registerReader,
   resendVerificationEmail,
 } from '../services/readerService';
@@ -30,6 +31,7 @@ export function ReaderRegisterPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [isDuplicateEmail, setIsDuplicateEmail] = useState(false);
   const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
   const [resending, setResending] = useState(false);
   const [resendMessage, setResendMessage] = useState<string | null>(null);
@@ -43,9 +45,11 @@ export function ReaderRegisterPage() {
 
   useEffect(() => {
     if (!isSupabaseConfigured) return;
-    fetchCurrentReaderAccount()
-      .then((account) => {
-        if (account) navigate('/reader/account', { replace: true });
+    fetchReaderSessionState()
+      .then((state) => {
+        if (state.status !== 'signed_out') {
+          navigate('/reader/account', { replace: true });
+        }
       })
       .catch(() => {});
   }, [navigate]);
@@ -78,6 +82,7 @@ export function ReaderRegisterPage() {
     const fieldErrors = validate();
     setErrors(fieldErrors);
     setServerError(null);
+    setIsDuplicateEmail(false);
     if (Object.keys(fieldErrors).length > 0) return;
 
     setSubmitting(true);
@@ -95,6 +100,7 @@ export function ReaderRegisterPage() {
         navigate('/reader/account', { replace: true });
       }
     } catch (err: unknown) {
+      setIsDuplicateEmail(isDuplicateReaderEmailError(err));
       setServerError(
         err instanceof Error ? err.message : 'Unable to create your reader account.'
       );
@@ -339,10 +345,30 @@ export function ReaderRegisterPage() {
                   {serverError && (
                     <div
                       role="alert"
-                      className="flex items-start gap-2.5 rounded-xl border border-red-500/40 bg-red-500/10 p-3.5 text-xs text-red-200"
+                      className="rounded-xl border border-red-500/40 bg-red-500/10 p-3.5 text-xs text-red-200"
                     >
-                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
-                      <span>{serverError}</span>
+                      <div className="flex items-start gap-2.5">
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+                        <span>{serverError}</span>
+                      </div>
+                      {isDuplicateEmail && (
+                        <div className="mt-3 flex flex-wrap items-center gap-2 pl-6">
+                          <Link
+                            to={`/reader/login?email=${encodeURIComponent(
+                              email.trim().toLowerCase()
+                            )}&from=register`}
+                            className="inline-flex items-center justify-center rounded-lg bg-gold px-3 py-1.5 font-semibold text-obsidian transition-colors hover:bg-gold-light"
+                          >
+                            Sign In to Existing Account
+                          </Link>
+                          <Link
+                            to="/reader/forgot-password"
+                            className="inline-flex items-center justify-center rounded-lg border border-line bg-navy px-3 py-1.5 font-medium text-ink-primary transition-colors hover:border-gold/60 hover:text-gold"
+                          >
+                            Reset Password
+                          </Link>
+                        </div>
+                      )}
                     </div>
                   )}
 

@@ -1,17 +1,19 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { AlertCircle, ArrowLeft, Loader2, LogIn, Mail } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { siteConfig } from '../config/siteConfig';
 import { isSupabaseConfigured } from '../lib/supabase';
 import {
-  fetchCurrentReaderAccount,
+  fetchReaderSessionState,
   resendVerificationEmail,
   signInReader,
 } from '../services/readerService';
 
 export function ReaderLoginPage() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
+  const [searchParams] = useSearchParams();
+  const [email, setEmail] = useState(() => searchParams.get('email') || '');
+  const fromRegister = searchParams.get('from') === 'register';
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,9 +30,11 @@ export function ReaderLoginPage() {
 
   useEffect(() => {
     if (!isSupabaseConfigured) return;
-    fetchCurrentReaderAccount()
-      .then((account) => {
-        if (account) navigate('/reader/account', { replace: true });
+    fetchReaderSessionState()
+      .then((state) => {
+        if (state.status !== 'signed_out') {
+          navigate('/reader/account', { replace: true });
+        }
       })
       .catch(() => {});
   }, [navigate]);
@@ -124,6 +128,13 @@ export function ReaderLoginPage() {
           <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
             Manage your reader profile and email notification preferences for new Insights articles.
           </p>
+
+          {fromRegister && (
+            <div className="mt-4 rounded-xl border border-gold/30 bg-gold/10 px-4 py-3 text-xs leading-relaxed text-ink-primary">
+              Sign in with your existing credentials to access or finish setting up your reader
+              profile and newsletter preferences.
+            </div>
+          )}
 
           {!isSupabaseConfigured ? (
             <div
