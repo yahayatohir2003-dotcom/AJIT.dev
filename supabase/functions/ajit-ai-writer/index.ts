@@ -5,7 +5,7 @@
 // Required Supabase Edge Function Secrets (NEVER expose in frontend or VITE_*):
 //   GEMINI_API_KEY       (from Google AI Studio — free tier supported)
 // Optional Secrets:
-//   GEMINI_MODEL         (defaults to "gemini-2.5-flash")
+//   GEMINI_MODEL         (defaults to "gemini-3.5-flash-lite"; deprecated legacy models are ignored)
 //   AI_MAX_PER_MINUTE    (defaults to 8)
 //   AI_MAX_PER_DAY       (defaults to 40)
 
@@ -17,9 +17,25 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
-const DEFAULT_MODEL = 'gemini-2.5-flash';
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+const DEPRECATED_MODELS = new Set([
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-2.0-flash',
+  'gemini-2.0-flash-lite',
+  'gemini-1.5-flash',
+  'gemini-1.5-pro',
+]);
 const DEFAULT_MAX_PER_MINUTE = 8;
 const DEFAULT_MAX_PER_DAY = 40;
+
+function resolveGeminiModel(rawEnvModel: string | undefined): string {
+  const cleaned = (rawEnvModel ?? '').trim().replace(/^models\//i, '');
+  if (!cleaned || DEPRECATED_MODELS.has(cleaned.toLowerCase())) {
+    return DEFAULT_MODEL;
+  }
+  return cleaned;
+}
 
 interface NewsSourceInput {
   headline: string;
@@ -128,7 +144,6 @@ async function callGeminiJson(params: {
   model: string;
   systemInstruction: string;
   userPrompt: string;
-  temperature?: number;
 }): Promise<
   | { ok: true; parsed: Record<string, unknown> }
   | { ok: false; quotaExceeded?: boolean; message: string }
@@ -141,6 +156,8 @@ async function callGeminiJson(params: {
   const timeoutId = setTimeout(() => controller.abort(), 45000);
 
   try {
+    // Gemini 3.5 Flash-Lite: omit legacy sampling parameters (temperature/topP/topK)
+    // and request structured JSON via generationConfig.responseMimeType.
     const response = await fetch(endpoint, {
       method: 'POST',
       signal: controller.signal,
@@ -159,7 +176,6 @@ async function callGeminiJson(params: {
           },
         ],
         generationConfig: {
-          temperature: params.temperature ?? 0.5,
           responseMimeType: 'application/json',
         },
       }),
@@ -192,10 +208,12 @@ async function callGeminiJson(params: {
       };
     }
 
-    const candidateText =
-      payload?.candidates?.[0]?.content?.parts
-        ?.map((p: { text?: string }) => p.text ?? '')
-        .join('') ?? '';
+    const parts: Array<{ text?: string; thought?: boolean }> =
+      payload?.candidates?.[0]?.content?.parts ?? [];
+    const candidateText = parts
+      .filter((p) => !p.thought && typeof p.text === 'string')
+      .map((p) => p.text ?? '')
+      .join('');
 
     if (!candidateText.trim()) {
       return {
@@ -319,7 +337,7 @@ Deno.serve(async (req) => {
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
   const geminiApiKey = (Deno.env.get('GEMINI_API_KEY') ?? '').trim();
-  const model = (Deno.env.get('GEMINI_MODEL') ?? DEFAULT_MODEL).trim() || DEFAULT_MODEL;
+  const model = resolveGeminiModel(Deno.env.get('GEMINI_MODEL'));
   const maxPerMinute = Number(Deno.env.get('AI_MAX_PER_MINUTE')) || DEFAULT_MAX_PER_MINUTE;
   const maxPerDay = Number(Deno.env.get('AI_MAX_PER_DAY')) || DEFAULT_MAX_PER_DAY;
 
@@ -491,7 +509,6 @@ Deno.serve(async (req) => {
       model,
       systemInstruction: baseSystem,
       userPrompt: prompt,
-      temperature: 0.55,
     });
 
     if (!res.ok) {
@@ -572,7 +589,6 @@ Deno.serve(async (req) => {
       model,
       systemInstruction: baseSystem,
       userPrompt: prompt,
-      temperature: 0.4,
     });
 
     if (!res.ok) {
@@ -685,7 +701,6 @@ Deno.serve(async (req) => {
       model,
       systemInstruction: baseSystem,
       userPrompt: newsPrompt,
-      temperature: 0.3,
     });
 
     if (!res.ok) {
@@ -806,7 +821,6 @@ Deno.serve(async (req) => {
     model,
     systemInstruction: baseSystem,
     userPrompt: editPrompt,
-    temperature: 0.35,
   });
 
   if (!res.ok) {

@@ -60,7 +60,7 @@ Inside `/admin` → **AI Writing Assistant**, authenticated administrators can d
    supabase functions deploy ajit-ai-writer
    ```
    Optional overrides (defaults stay free-tier friendly):
-   - `GEMINI_MODEL` (default: `gemini-2.5-flash`)
+   - `GEMINI_MODEL` (default: `gemini-3.5-flash-lite`)
    - `AI_MAX_PER_MINUTE` (default: `8`)
    - `AI_MAX_PER_DAY` (default: `40`)
 

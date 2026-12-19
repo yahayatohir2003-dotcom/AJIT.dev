@@ -152,7 +152,7 @@ export function AiWritingAssistantPanel({
 
       setDraft({
         ...res.draft,
-        model: res.model || 'gemini-2.5-flash',
+        model: res.model || 'gemini-3.5-flash-lite',
         mode: 'article',
       });
       setSelectionRange(null);
@@ -199,7 +199,7 @@ export function AiWritingAssistantPanel({
 
       setDraft({
         ...res.draft,
-        model: res.model || 'gemini-2.5-flash',
+        model: res.model || 'gemini-3.5-flash-lite',
         mode: 'tutorial',
       });
       setSelectionRange(null);
@@ -238,7 +238,7 @@ export function AiWritingAssistantPanel({
 
       setDraft({
         ...res.draft,
-        model: res.model || 'gemini-2.5-flash',
+        model: res.model || 'gemini-3.5-flash-lite',
         mode: 'news',
         sources: params.sources,
         researchedAt: params.researchedAt,
