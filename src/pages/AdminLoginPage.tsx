@@ -83,11 +83,19 @@ export function AdminLoginPage() {
 
       <div className="relative w-full max-w-md">
         <div className="mb-6 flex items-center justify-between">
-          <Link to="/" aria-label={`${siteConfig.brand} Home`}>
+          <Link
+            to="/"
+            aria-label={`${siteConfig.brand} Home`}
+            className="inline-flex items-center focus-visible:rounded-md"
+          >
             <img
               src={siteConfig.logo}
               alt={siteConfig.brand}
-              className="h-8 w-auto object-contain"
+              width={1985}
+              height={665}
+              decoding="async"
+              draggable={false}
+              className="h-8 w-auto shrink-0 select-none object-contain transition-opacity duration-200 hover:opacity-90"
             />
           </Link>
           <Link

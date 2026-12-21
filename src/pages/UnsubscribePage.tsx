@@ -59,11 +59,19 @@ export function UnsubscribePage() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-obsidian px-5 py-12 text-ink-primary">
       <div className="w-full max-w-md">
         <div className="mb-6 flex justify-center">
-          <Link to="/" aria-label={`${siteConfig.brand} Home`}>
+          <Link
+            to="/"
+            aria-label={`${siteConfig.brand} Home`}
+            className="inline-flex items-center focus-visible:rounded-md"
+          >
             <img
               src={siteConfig.logo}
               alt={siteConfig.brand}
-              className="h-8 w-auto object-contain"
+              width={1985}
+              height={665}
+              decoding="async"
+              draggable={false}
+              className="h-8 w-auto shrink-0 select-none object-contain transition-opacity duration-200 hover:opacity-90"
             />
           </Link>
         </div>

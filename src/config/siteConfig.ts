@@ -10,6 +10,7 @@ export interface SiteConfig {
   whatsappUrl: string;
   location: string;
   logo: string;
+  brandIcon: string;
   profileImage: string;
   socials: {
     github: string;
@@ -50,6 +51,7 @@ export const siteConfig: SiteConfig = {
   location: 'Kogi State, Nigeria',
 
   logo: '/assets/branding/logo.png',
+  brandIcon: '/favicon.svg',
   profileImage: '/assets/profile/profile.png',
 
   socials: {

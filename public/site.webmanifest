@@ -1,0 +1,22 @@
+{
+  "name": "AJIT.dev — Muhammad Tohir",
+  "short_name": "AJIT.dev",
+  "description": "Personal portfolio and technical insights of Yahaya Muhammad Tohir — IT Professional & Full Stack Developer.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080B12",
+  "theme_color": "#080B12",
+  "icons": [
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

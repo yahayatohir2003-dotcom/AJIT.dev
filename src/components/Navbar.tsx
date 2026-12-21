@@ -172,7 +172,12 @@ export function Navbar() {
           <img
             src={siteConfig.logo}
             alt={siteConfig.brand}
-            className="h-8 w-auto object-contain transition-opacity duration-200 group-hover:opacity-90 sm:h-9"
+            width={1985}
+            height={665}
+            decoding="async"
+            fetchPriority="high"
+            draggable={false}
+            className="h-8 w-auto shrink-0 select-none object-contain transition-opacity duration-200 group-hover:opacity-90 sm:h-9"
           />
         </a>
 

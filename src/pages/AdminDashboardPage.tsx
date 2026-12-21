@@ -366,8 +366,16 @@ export function AdminDashboardPage() {
 
   if (authChecking || !admin) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-obsidian text-ink-secondary">
-        <div className="flex items-center gap-3 font-mono text-xs">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-obsidian px-5 text-ink-secondary">
+        <img
+          src={siteConfig.brandIcon}
+          alt={siteConfig.brand}
+          width={40}
+          height={40}
+          draggable={false}
+          className="h-10 w-10 select-none rounded-xl"
+        />
+        <div className="flex items-center gap-2.5 font-mono text-xs">
           <Loader2 className="h-4 w-4 animate-spin text-gold" aria-hidden="true" />
           <span>Verifying administrator session...</span>
         </div>
@@ -381,11 +389,19 @@ export function AdminDashboardPage() {
       <header className="sticky top-0 z-40 border-b border-line bg-obsidian/90 backdrop-blur-md">
         <div className="mx-auto flex h-18 max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
           <div className="flex items-center gap-3">
-            <Link to="/" aria-label="View public portfolio">
+            <Link
+              to="/"
+              aria-label="View public portfolio"
+              className="inline-flex items-center focus-visible:rounded-md"
+            >
               <img
                 src={siteConfig.logo}
                 alt={siteConfig.brand}
-                className="h-7 w-auto object-contain"
+                width={1985}
+                height={665}
+                decoding="async"
+                draggable={false}
+                className="h-7 w-auto shrink-0 select-none object-contain transition-opacity duration-200 hover:opacity-90 sm:h-8"
               />
             </Link>
             <span className="rounded-md border border-gold/40 bg-gold/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-gold">

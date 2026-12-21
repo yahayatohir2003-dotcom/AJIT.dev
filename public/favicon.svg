@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="AJIT.dev">
+  <defs>
+    <linearGradient id="ajitBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0E1524" />
+      <stop offset="100%" stop-color="#080B12" />
+    </linearGradient>
+    <linearGradient id="ajitGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F2C36B" />
+      <stop offset="55%" stop-color="#E2AE52" />
+      <stop offset="100%" stop-color="#C49A54" />
+    </linearGradient>
+  </defs>
+
+  <!-- Obsidian navy rounded badge with subtle border for light & dark browser tabs -->
+  <rect x="1" y="1" width="62" height="62" rx="13" fill="url(#ajitBg)" stroke="#283243" stroke-width="1.5" />
+
+  <!-- Authentic AJ Monogram -->
+  <g>
+    <!-- White geometric A (upper chevron + left leg) -->
+    <path
+      d="M5.5 47.4 L30.3 16.65 L37.0 25.1 L32.6 28.0 L30.6 25.4 L13.6 47.4 Z"
+      fill="#F5F7FA"
+    />
+    <!-- White lower-right A leg segment beneath the gold arc -->
+    <path
+      d="M35.3 32.3 L36.9 31.6 L40.7 37.1 L40.1 38.9 Z"
+      fill="#F5F7FA"
+    />
+    <!-- Champagne-gold sweeping swoosh -->
+    <path
+      d="M15.9 45.2 C25.5 31.8 40.5 20.1 58.3 20.1 L52.9 25.8 C40.2 27.2 26.8 34.4 15.9 45.2 Z"
+      fill="url(#ajitGold)"
+    />
+    <!-- Champagne-gold J hook -->
+    <path
+      d="M42.9 29.3 L50.7 27.6 L50.7 37.2 C50.7 43.3 46.2 47.4 40.0 47.4 L24.6 47.4 L29.9 41.4 L37.3 41.4 C40.8 41.4 42.9 39.2 42.9 35.8 Z"
+      fill="url(#ajitGold)"
+    />
+  </g>
+</svg>

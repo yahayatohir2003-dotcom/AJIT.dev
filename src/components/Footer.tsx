@@ -77,11 +77,17 @@ export function Footer() {
                 handleSectionClick('home');
               }}
               aria-label={`${siteConfig.brand} — Back to top`}
+              className="inline-flex items-center focus-visible:rounded-md"
             >
               <img
                 src={siteConfig.logo}
                 alt={siteConfig.brand}
-                className="h-8 w-auto object-contain"
+                width={1985}
+                height={665}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                className="h-8 w-auto shrink-0 select-none object-contain transition-opacity duration-200 hover:opacity-90"
               />
             </a>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-secondary">
